@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Strata</title>
+<meta name="claude:search" content="Strata adalah aplikasi web untuk menyusun kolom stratigrafi. Pengguna memasukkan satuan batuan, umur, jenis, warna dan kontak, lalu melihat gambar kolom serta kolom pembanding.">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fce5c8;--card:#fffaf2;--ink:#33233f;--accent:#6a3d8a;--on:#fff;color-scheme:light;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#241a2c;--card:#32243d;--ink:#fce5c8;--accent:#ffb020;--on:#241a2c;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#241a2c;--card:#32243d;--ink:#fce5c8;--accent:#ffb020;--on:#241a2c;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 'Bricolage Grotesque',system-ui,sans-serif}
+.strip{height:14px;background:linear-gradient(90deg,#eb9100 20%,#ff7351 0 40%,#526633 0 60%,#007a99 0 80%,#6a3d8a 0)}
+main{max-width:860px;margin:auto;padding:20px 16px}h1{font-size:48px;font-weight:800;margin:0;line-height:1}h2{margin:12px 0}
+.box{background:var(--card);border-radius:14px;padding:18px;margin:14px 0}.mid{max-width:400px;width:100%;margin:20px auto;text-align:center}main:has(>.mid){min-height:calc(100vh - 14px);min-height:calc(100dvh - 14px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));width:100%;display:flex;flex-direction:column;justify-content:center}
+label{display:block;text-align:left;margin-top:8px;font-size:13px}
+input,select{width:100%;padding:9px;border:1px solid #9a87a6;border-radius:8px;background:var(--card);color:var(--ink);font:inherit}
+input[type=checkbox],input[type=color]{width:auto}input[type=color]{width:60px;height:38px;padding:2px}
+button{font:inherit;font-weight:800;border:0;border-radius:8px;padding:9px 16px;margin:8px 4px 0 0;background:var(--accent);color:var(--on);cursor:pointer}
+button.s{background:none;color:var(--ink);border:1px solid var(--accent);padding:4px 10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px}
+.bar{height:10px;border-radius:5px;background:#0002;overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--accent);transition:width 2.4s}
+.err{color:#d6452a;min-height:1.4em}.scroll{overflow-x:auto;background:#fce5c8;border-radius:10px;text-align:center} #dlg:not(:empty){position:fixed;inset:0;background:#0008;display:flex;align-items:center;justify-content:center;z-index:9;padding:16px}#dlg>*{width:min(340px,100%);background:var(--card);border-radius:14px;padding:18px;box-shadow:0 12px 40px #0006}
+#pop{position:fixed;z-index:8;background:var(--card);border:1px solid var(--accent);border-radius:8px;box-shadow:0 8px 24px #0005;display:grid}#pop button{margin:0;background:none;color:var(--ink);text-align:left}.tools{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center}.tools label{margin:0}.tengah{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom,0px));background:var(--bg)!important}main{padding-bottom:70px}summary{display:inline-block;cursor:pointer;font-weight:800;font-size:20px;padding:0 12px;list-style:none}svg text{font:11px system-ui,sans-serif;fill:#111}
+body{min-height:100vh;background:var(--bg) url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 1000' preserveAspectRatio='xMidYMid slice'><path fill='%23eb9100' fill-opacity='.16' transform='translate(0 60) scale(1.5)' d='M-200 -40C-150 -190 -20 -90 60 -150S220 -80 180 30S90 100 40 170S-160 160 -150 80S-230 40 -200 -40Z'/><path fill='%23eb9100' fill-opacity='.16' transform='translate(0 60) scale(1.1)' d='M-200 -40C-150 -190 -20 -90 60 -150S220 -80 180 30S90 100 40 170S-160 160 -150 80S-230 40 -200 -40Z'/><path fill='%23eb9100' fill-opacity='.16' transform='translate(0 60) scale(0.7)' d='M-200 -40C-150 -190 -20 -90 60 -150S220 -80 180 30S90 100 40 170S-160 160 -150 80S-230 40 -200 -40Z'/><path fill='%23526633' fill-opacity='.16' transform='translate(600 230) scale(1.5)' d='M-200 -40C-150 -190 -20 -90 60 -150S220 -80 180 30S90 100 40 170S-160 160 -150 80S-230 40 -200 -40Z'/><path fill='%23526633' fill-opacity='.16' transform='translate(600 230) scale(1.1)' d='M-200 -40C-150 -190 -20 -90 60 -150S220 -80 180 30S90 100 40 170S-160 160 -150 80S-230 40 -200 -40Z'/><path fill='%23526633' fill-opacity='.16' transform='translate(600 230) scale(0.7)' d='M-200 -40C-150 -190 -20 -90 60 -150S220 -80 180 30S90 100 40 170S-160 160 -150 80S-230 40 -200 -40Z'/><path fill='%23ff7351' fill-opacity='.16' transform='translate(80 520) scale(1.5)' d='M-200 -40C-150 -190 -20 -90 60 -150S220 -80 180 30S90 100 40 170S-160 160 -150 80S-230 40 -200 -40Z'/><path fill='%23ff7351' fill-opacity='.16' transform='translate(80 520) scale(1.1)' d='M-200 -40C-150 -190 -20 -90 60 -150S220 -80 180 30S90 100 40 170S-160 160 -150 80S-230 40 -200 -40Z'/><path fill='%23ff7351' fill-opacity='.16' transform='translate(80 520) scale(0.7)' d='M-200 -40C-150 -190 -20 -90 60 -150S220 -80 180 30S90 100 40 170S-160 160 -150 80S-230 40 -200 -40Z'/><path fill='%23007a99' fill-opacity='.16' transform='translate(0 960) scale(1.5)' d='M-200 -40C-150 -190 -20 -90 60 -150S220 -80 180 30S90 100 40 170S-160 160 -150 80S-230 40 -200 -40Z'/><path fill='%23007a99' fill-opacity='.16' transform='translate(0 960) scale(1.1)' d='M-200 -40C-150 -190 -20 -90 60 -150S220 -80 180 30S90 100 40 170S-160 160 -150 80S-230 40 -200 -40Z'/><path fill='%23007a99' fill-opacity='.16' transform='translate(0 960) scale(0.7)' d='M-200 -40C-150 -190 -20 -90 60 -150S220 -80 180 30S90 100 40 170S-160 160 -150 80S-230 40 -200 -40Z'/><path fill='%236a3d8a' fill-opacity='.16' transform='translate(570 880) scale(1.5)' d='M-200 -40C-150 -190 -20 -90 60 -150S220 -80 180 30S90 100 40 170S-160 160 -150 80S-230 40 -200 -40Z'/><path fill='%236a3d8a' fill-opacity='.16' transform='translate(570 880) scale(1.1)' d='M-200 -40C-150 -190 -20 -90 60 -150S220 -80 180 30S90 100 40 170S-160 160 -150 80S-230 40 -200 -40Z'/><path fill='%236a3d8a' fill-opacity='.16' transform='translate(570 880) scale(0.7)' d='M-200 -40C-150 -190 -20 -90 60 -150S220 -80 180 30S90 100 40 170S-160 160 -150 80S-230 40 -200 -40Z'/></svg>") center/cover fixed}.tools{flex-wrap:nowrap;overflow-x:auto;white-space:nowrap;padding:6px 12px;gap:16px;border:1px solid #9a87a666}
+</style></head><body><main id="app"></main>
+<script>
+const $=s=>document.querySelector(s),app=$('#app');
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const hash=async s=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)))].join('.');
+// [kala, zaman, zona awal, zona akhir, urutan jika tanpa zona]
+const KALA=[['Holosen','Kuarter',0,0,24],['Plistosen','Kuarter',22,23],['Pliosen','Tersier',18,21],['Miosen Akhir','Tersier',15,17],['Miosen Tengah','Tersier',9,14],['Miosen Awal','Tersier',4,8],['Oligosen','Tersier',0,0,-1],['Eosen','Tersier',0,0,-2],['Paleosen','Tersier',0,0,-3],['Kapur','Kapur',0,0,-4]];
+const JENIS={s:'Sedimen',i:'Beku intrusi',e:'Beku ekstrusi',m:'Metamorf',v:'Vulkanik'};
+const KONTAK={selaras:'Selaras',erosi:'Erosional (tidak selaras)',jari:'Menjemari'};
+let user,data,set=0,snap;const JI=['Dike','Sill','Lakolit','Batolit','Stok'];
+const opt=(o,v)=>Object.entries(o).map(([k,t])=>`<option value="${k}" ${k==v?'selected':''}>${t}</option>`).join('');
+
+function splash(){
+const an=(attr,from,to,begin,dur)=>`<animate attributeName="${attr}" from="${from}" to="${to}" begin="${begin}s" dur="${dur}s" fill="freeze"/>`;
+// lapisan: datar lalu terlipat (tua di bawah)
+const lapis=['#eb9100','#007a99','#526633','#c98a55','#6a3d8a','#ff7351','#526633'].map((c,i)=>{const y=70+i*19,d=k=>`M-10 ${y}Q55 ${y-k} 120 ${y}T250 ${y}`;return `<path d="${d(0)}" fill="none" stroke="${c}" stroke-width="20" opacity="0">${an('opacity',0,1,(6-i)*.1,.3)}${an('d',d(0),d(36),1,1)}</path>`}).join('');
+app.innerHTML=`<div class="mid"><svg viewBox="0 0 240 172" width="300" style="max-width:100%" role="img" aria-label="Animasi lipatan dan sesar">
+<clipPath id="kiri"><path d="M0 0H178L105 170V175H0Z"/></clipPath><clipPath id="kanan"><path d="M178 0H240V175H105V170Z"/></clipPath>
+<clipPath id="kotak"><path d="M20 0H220V162H20Z"/></clipPath><g clip-path="url(#kotak)"><g clip-path="url(#kiri)">${lapis}</g><g clip-path="url(#kanan)"><g>${lapis}<animateTransform attributeName="transform" type="translate" from="0 0" to="-5 12" begin="2.2s" dur=".6s" fill="freeze"/></g></g>
+</g><path d="M146 74L105 162" stroke="var(--ink)" stroke-width="1.5" opacity="0">${an('opacity',0,1,2.1,.2)}</path>
+
+</svg><h1>Strata</h1><p>Your Partner in Geology</p><div class="bar"><i></i></div><p>Melipat lalu menyesarkan…</p></div>`;
+const bar=$('.bar i');bar.style.transition='width 3s linear';setTimeout(()=>bar.style.width='100%',50);setTimeout(login,3300)}
+
+const field=(id,t,type='text')=>`<label>${t}<input id="${id}" type="${type}"></label>`;
+function login(){app.innerHTML=`<div class="box mid"><h2>Masuk ke Strata</h2>${field('u','Username')}${field('p','Password','password')}<p class="err"></p><button id="go">Masuk</button><button class="s" id="reg">Daftar akun</button></div>`;
+$('#reg').onclick=register;$('#go').onclick=async()=>{const n=$('#u').value.trim().toLowerCase(),a=load('strata-users',{})[n];
+if(a&&a.h==await hash($('#p').value))enter(n);else{$('.err').textContent='Username atau password salah.';if(++salah>=3&&!$('#lp')){$('#go').insertAdjacentHTML('afterend','<button class="s" id="lp">Lupa password?</button>');$('#lp').onclick=lupa}}}}
+let salah=0;
+function lupa(){app.innerHTML=`<div class="box mid"><h2>Lupa password</h2>${field('u','Username')}${field('m','Email yang didaftarkan','email')}<p class="err"></p><button id="go">Kirim kode</button><button class="s" id="back">Kembali</button></div>`;
+$('#back').onclick=login;$('#go').onclick=()=>{const n=$('#u').value.trim().toLowerCase(),a=load('strata-users',{})[n];
+if(!a||a.m.toLowerCase()!=$('#m').value.trim().toLowerCase()){$('.err').textContent='Username dan email tidak cocok.';return}
+const code=String(Math.floor(100000+Math.random()*900000));
+app.innerHTML=`<div class="box mid"><h2>Masukkan kode</h2><p>Versi demo: email belum benar-benar dikirim. Kode kamu <b>${code}</b></p>${field('c','Kode 6 angka')}<p class="err"></p><button id="v">Verifikasi</button><button class="s" id="back">Batal</button></div>`;
+$('#back').onclick=login;$('#v').onclick=()=>{if($('#c').value.trim()!=code){$('.err').textContent='Kode tidak cocok.';return}
+app.innerHTML=`<div class="box mid"><h2>Password baru</h2>${field('p','Password baru (huruf besar, angka, simbol)','password')}${field('q','Ulangi password','password')}<p class="err"></p><button id="s">Simpan</button></div>`;
+$('#s').onclick=async()=>{const p=$('#p').value;
+if(!(/[A-Z]/.test(p)&&/\d/.test(p)&&/[^A-Za-z0-9]/.test(p)&&p.length>=8)){$('.err').textContent='Password minimal 8 karakter, ada huruf besar, angka, dan simbol.';return}
+if(p!=$('#q').value){$('.err').textContent='Kedua password belum sama.';return}
+const all=load('strata-users',{});all[n].h=await hash(p);save('strata-users',all);salah=0;login();$('.err').textContent='Password sudah diganti. Silakan masuk.'}}}}
+
+function register(){app.innerHTML=`<div class="box mid"><h2>Daftar akun</h2>${field('n','Nama lengkap')}${field('m','Alamat email','email')}${field('u','Username')}${field('p','Password (huruf besar, angka, simbol)','password')}
+<button class="s" id="tc">Baca syarat dan ketentuan</button><div id="dlg"></div>
+<label><input type="checkbox" id="ok" disabled> Saya sudah membaca dan setuju</label><p class="err"></p><button id="go">Kirim kode verifikasi</button><button class="s" id="back">Kembali</button></div>`;
+$('#back').onclick=login;$('#tc').onclick=()=>{ask(`<div style="text-align:left;max-height:50vh;overflow:auto"><b>Syarat dan ketentuan</b><p>Gunakan Strata dengan bijak dan jujur. Cantumkan sumber data, jangan mengarang data lapangan, dan periksa ulang hasil sebelum dipakai untuk laporan.</p><p>Untuk para geologist: setiap lapisan menyimpan cerita. Amati dengan teliti, bersabar, dan jaga bumi yang kamu pelajari.</p></div><button id="ya">Setuju</button>`);$('#ya').onclick=()=>{$('#ok').checked=true;$('#dlg').innerHTML=''}};$('#go').onclick=async()=>{const n=$('#n').value.trim(),m=$('#m').value.trim(),u=$('#u').value.trim().toLowerCase(),p=$('#p').value;
+const e=!n?'Isi nama lengkap.':!/^\S+@\S+\.\S+$/.test(m)?'Format email belum benar.':!u?'Isi username.':load('strata-users',{})[u]?'Username sudah dipakai.':!(/[A-Z]/.test(p)&&/\d/.test(p)&&/[^A-Za-z0-9]/.test(p)&&p.length>=8)?'Password minimal 8 karakter, ada huruf besar, angka, dan simbol.':!$('#ok').checked?'Centang syarat dan ketentuan dulu.':'';
+if(e){$('.err').textContent=e;return}
+const code=String(Math.floor(100000+Math.random()*900000)),h=await hash(p);
+app.innerHTML=`<div class="box mid"><h2>Verifikasi email</h2><p>Versi demo: email belum benar-benar dikirim. Kode kamu <b>${code}</b></p>${field('c','Masukkan 6 angka')}<p class="err"></p><button id="v">Verifikasi</button></div>`;
+$('#v').onclick=()=>{if($('#c').value!=code){$('.err').textContent='Kode tidak cocok.';return}const all=load('strata-users',{});all[u]={n,m,h};save('strata-users',all);enter(u)}}}
+
+function enter(u){user=u;const L=load('strata-saved-'+u,[]),old=load('strata-col-'+u,null);
+if(old){if(old[0].length){L.push({nama:'Kolom sebelumnya',data:old});save('strata-saved-'+u,L)}try{localStorage.removeItem('strata-col-'+u)}catch(e){}}
+app.innerHTML=`<h1>Strata</h1><p>Halo, ${esc(u)}</p><button id="k">Kolom stratigrafi baru</button><div class="box"><b>Kolom tersimpan</b>${L.length?L.map((x,i)=>`<p><button class="s" data-o="${i}">${esc(x.nama)}</button><button class="s" data-m="${i}" aria-label="Menu">⋮</button></p>`).join(''):'<p>Belum ada kolom tersimpan.</p>'}</div><div id="dlg"></div><button class="s tengah" id="out">Keluar</button>`;
+$('#k').onclick=()=>{data=[[],[]];set=0;snap=JSON.stringify(data);editor()};
+app.querySelectorAll('[data-o]').forEach(e=>e.onclick=()=>{const x=L[e.dataset.o];data=x.data;data[3]=Object.assign({g:1,f:11,b:0,i:0,sw:160,pw:200,h:{}},data[3]);data.nama=x.nama;set=0;snap=JSON.stringify(data);view()});$('#out').onclick=login;
+const tutup=()=>$('#pop')?.remove();
+const hapus=i=>{ask(`<p>Anda yakin menghapus “${esc(L[i].nama)}”?</p><button id="y">OK</button><button class="s" id="x">Cancel</button>`);$('#x').onclick=()=>$('#dlg').innerHTML='';$('#y').onclick=()=>{L.splice(i,1);save('strata-saved-'+user,L);enter(user)}};
+const opsi=i=>{const x=L[i];ask(`<b>Download ${esc(x.nama)}</b><label>Jenis file<select id="f"><option>PNG</option><option>JPG</option><option>PDF</option></select></label><label>Resolusi<select id="r"><option value="1">Standar (1x)</option><option value="2" selected>Tinggi (2x)</option><option value="4">Sangat tinggi (4x)</option></select></label><p class="err"></p><button id="y">Download</button><button class="s" id="x">Cancel</button>`);$('#x').onclick=()=>$('#dlg').innerHTML='';$('#y').onclick=()=>unduh(x,$('#f').value,+$('#r').value)};
+const menu=(e,i)=>{e.preventDefault();e.stopPropagation();tutup();const p=document.createElement('div');p.id='pop';p.innerHTML='<button>Download</button><button>Hapus</button>';app.append(p);
+p.style.left=Math.min(e.clientX,innerWidth-p.offsetWidth-8)+'px';p.style.top=Math.min(e.clientY,innerHeight-p.offsetHeight-8)+'px';p.children[0].onclick=()=>{tutup();opsi(i)};p.children[1].onclick=()=>{tutup();hapus(i)}};
+app.querySelectorAll('[data-m]').forEach(e=>e.onclick=v=>menu(v,+e.dataset.m));app.querySelectorAll('[data-o]').forEach(e=>e.oncontextmenu=v=>menu(v,+e.dataset.o));app.onclick=tutup}
+
+async function unduh(x,f,r){try{data=x.data;data.nama=x.nama;const g=view(true),img=new Image();img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(g.svg);await img.decode();
+const c=document.createElement('canvas');c.width=g.W*r;c.height=g.H*r;const q=c.getContext('2d');q.fillStyle='#fff';q.fillRect(0,0,c.width,c.height);q.drawImage(img,0,0,c.width,c.height);
+const jpg=f!='PNG';let b=await new Promise(o=>c.toBlob(o,jpg?'image/jpeg':'image/png',.95));if(f=='PDF')b=await pdf(b,c.width,c.height,g.W*.75,g.H*.75);
+const nama=(x.nama.replace(/[^\w -]/g,'')||'kolom')+'.'+f.toLowerCase(),d=window.claude&&await claude.use('downloads');
+if(d)await d.save({filename:nama,data:b});else{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=nama;a.click()}}catch(e){$('#dlg .err').textContent='Download gagal atau dibatalkan. Coba lagi.'}}
+// PDF satu halaman berisi gambar JPG
+async function pdf(jpg,w,h,pw,ph){const t=new TextEncoder(),isi=`q ${pw} 0 0 ${ph} 0 0 cm /I Do Q`,parts=[],off=[];let n=0;
+const add=p=>{if(typeof p=='string')p=t.encode(p);parts.push(p);n+=p.size??p.length};
+const obj=(...p)=>{off.push(n);add(`${off.length} 0 obj\n`);p.forEach(add);add('\nendobj\n')};
+add('%PDF-1.4\n');obj('<</Type/Catalog/Pages 2 0 R>>');obj('<</Type/Pages/Kids[3 0 R]/Count 1>>');
+obj(`<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${pw} ${ph}]/Resources<</XObject<</I 4 0 R>>>>/Contents 5 0 R>>`);
+obj(`<</Type/XObject/Subtype/Image/Width ${w}/Height ${h}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${jpg.size}>>stream\n`,jpg,'\nendstream');
+obj(`<</Length ${isi.length}>>stream\n${isi}\nendstream`);
+const x=n;add(`xref\n0 6\n0000000000 65535 f \n${off.map(o=>String(o).padStart(10,'0')+' 00000 n \n').join('')}trailer\n<</Size 6/Root 1 0 R>>\nstartxref\n${x}\n%%EOF`);
+return new Blob(parts,{type:'application/pdf'})}
+
+const keep=()=>{};
+// simpan dan kembali
+function ask(html){$('#dlg').innerHTML=`<div class="box">${html}</div>`;$('#dlg').scrollIntoView({block:'nearest'})}
+function simpan(next){ask(`<label>Nama kolom<input id="nm" value="${esc(data.nama||'')}"></label><p class="err"></p><button id="y">Simpan</button><button class="s" id="x">Batal</button>`);
+$('#x').onclick=()=>$('#dlg').innerHTML='';$('#y').onclick=()=>{const n=$('#nm').value.trim();if(!n){$('#dlg .err').textContent='Isi nama kolom.';return}
+const L=load('strata-saved-'+user,[]),i=L.findIndex(x=>x.nama==n),x={nama:n,data};if(i<0)L.push(x);else L[i]=x;save('strata-saved-'+user,L);data.nama=n;snap=JSON.stringify(data);$('#dlg').innerHTML='';next&&next()}}
+function kembali(){if(JSON.stringify(data)==snap)return enter(user);ask(`<p>Progres akan hilang kalau tidak disimpan.</p><button id="sv">Save</button><button class="s" id="dc">Discard</button>`);$('#sv').onclick=()=>simpan(()=>enter(user));$('#dc').onclick=()=>enter(user)}
+
+const rank=u=>{const k=KALA[u.k];return k[2]?[u.a,u.b]:[k[4],k[4]]};
+const sorted=l=>l.filter(u=>u.j!='i').sort((x,y)=>rank(y)[1]-rank(x)[1]||rank(y)[0]-rank(x)[0]);
+
+function editor(id){const L=data[set],c=id!=null?L[id]:{k:4,j:'s',n:'',c:'#ffd23f',s:true,a:9,b:9},S=sorted(L);
+app.innerHTML=`<h2>${set?'Kolom pembanding':'Kolom stratigrafi'}</h2>${set?`<label>Nama peneliti<input id="who" value="${esc(data[2]||'')}"></label>`:''}
+<button class="s" id="home">Kembali</button><div id="dlg"></div><div class="box"><div class="grid"><label>Kala<select id="k">${opt(KALA.map(k=>k[0]),c.k)}</select></label><label>Zona Blow dari<select id="a"></select></label><label>sampai<select id="b"></select></label><label>Jenis batuan<select id="j">${opt(JENIS,c.j)}</select></label><label id="jw">Jenis intrusi<select id="ji">${opt(JI,c.ji??4)}</select></label><label>Nama satuan<input id="n" value="${esc(c.n)}" placeholder="Satuan Batugamping"></label><label>Warna<br><input type="color" id="c" value="${c.c}"></label></div><div id="warna" class="grid"></div><label id="pw">Satuan yang terpotong intrusi<select id="pm"><option value="a">Otomatis</option><option value="m" ${c.potong?'selected':''}>Manual (pilih)</option></select></label><label><input type="checkbox" id="s" ${c.s?'checked':''}> Pakai garis tepi</label><p class="err"></p><button id="add">${id!=null?'Simpan perubahan':'Tambah satuan'}</button></div>
+<div class="box"><b>Urutan umur (muda di atas)</b>${L.length?'':'<p>Kolom masih kosong. Tambahkan satuan pertama.</p>'}
+${S.map((u,i)=>row(L,u)+(i<S.length-1?`<label>＋ Kontak<select data-t="${L.indexOf(u)}">${opt(KONTAK,kontak(u,S[i+1]))}</select></label>`:'')).join('')}
+${L.filter(u=>u.j=='i').map(u=>row(L,u)+'<small>Intrusi: memotong satuan yang lebih tua.</small>').join('')}</div>
+<button id="ok">OK, tampilkan kolom</button><button class="s" id="sim">Save</button>`;
+let potong=c.potong;const warna=()=>{const u={j:$('#j').value,n:$('#n').value},l=lito(u);$('#warna').innerHTML=l.length>1?l.map((p,i)=>`<label>Lapisan ${i+1} (${p})<br><input type="color" data-w="${i}" value="${c.cs?.[i]||$('#c').value}"> porsi <input type="number" data-p="${i}" min="1" max="9" value="${c.pr?.[i]||1}" style="width:60px"></label>`).join(''):''};
+const jw=()=>{const d=$('#j').value=='i'?'':'none';$('#jw').style.display=$('#pw').style.display=d;warna()};jw();$('#j').onchange=jw;$('#n').oninput=warna;
+$('#pm').onchange=()=>{if($('#pm').value=='a'){potong=null;return}ask(`<b>Satuan yang dipotong</b>${L.filter(u=>u.j!='i').map(u=>`<label><input type="checkbox" data-c="${esc(u.n)}" ${!potong||potong.includes(u.n)?'checked':''}> ${esc(u.n)}</label>`).join('')}<button id="ya">OK</button>`);$('#ya').onclick=()=>{potong=[...app.querySelectorAll('[data-c]:checked')].map(e=>e.dataset.c);$('#dlg').innerHTML=''}};$('#sim').onclick=()=>simpan();
+const zone=(a,b)=>{const k=KALA[$('#k').value],z={};if(k[2])for(let i=k[2];i<=k[3];i++)z[i]='N'+i;else z[0]='Tanpa zona';$('#a').innerHTML=opt(z,a);$('#b').innerHTML=opt(z,b)};
+zone(c.a,c.b);$('#k').onchange=()=>zone();
+if(set)$('#who').oninput=e=>{data[2]=e.target.value;keep()};
+$('#add').onclick=()=>{const n=$('#n').value.trim();if(!n){$('.err').textContent='Isi nama satuan.';return}let a=+$('#a').value,b=+$('#b').value;
+const u={k:+$('#k').value,j:$('#j').value,n,c:$('#c').value,s:$('#s').checked,a:Math.min(a,b),b:Math.max(a,b),t:c.t,tm:c.tm,ji:+$('#ji').value,potong:$('#j').value=='i'?potong:null,cs:[...app.querySelectorAll('[data-w]')].map(e=>e.value),pr:[...app.querySelectorAll('[data-p]')].map(e=>+e.value||1)};if(id!=null)L[id]=u;else L.push(u);keep();editor()};
+app.querySelectorAll('[data-t]').forEach(e=>e.onchange=()=>{L[e.dataset.t].t=e.value;L[e.dataset.t].tm=1;keep()});
+app.querySelectorAll('[data-e]').forEach(e=>e.onclick=()=>editor(+e.dataset.e));
+app.querySelectorAll('[data-d]').forEach(e=>e.onclick=()=>{L.splice(e.dataset.d,1);keep();editor()});
+$('#ok').onclick=()=>{keep();view()};$('#home').onclick=kembali}
+
+const age=u=>KALA[u.k][0]+(u.a?` N${u.a}${u.b>u.a?'–N'+u.b:''}`:'');
+const row=(L,u)=>{const i=L.indexOf(u);return `<p><span style="display:inline-block;width:14px;height:14px;background:${u.c}"></span> ${esc(u.n)} (${age(u)}) <button class="s" data-e="${i}">Edit</button><button class="s" data-d="${i}">Hapus</button></p>`};
+// saran kontak antara satuan atas (u) dan bawah (d)
+const guess=(u,d)=>{const[a,b]=rank(u),[x,y]=rank(d);return u.j=='m'||d.j=='m'?'erosi':a<=y&&x<=b?'jari':u.j=='s'&&(d.j!='s'||a-y>1)?'erosi':'selaras'};
+const kontak=(u,d)=>u.tm?u.t:guess(u,d);
+
+const KUNCI={pasir:'titik',lempung:'garis',serpih:'garis',lanau:'lanau',gamping:'bata',bgp:'bata',bps:'titik',napal:'napal',breksi:'segi',konglomerat:'bulat',tuf:'vee'};
+const lito=u=>{if(u.j=='i')return['plus'];const m=u.n.toLowerCase().match(/pasir|lempung|serpih|lanau|gamping|bgp|bps|napal|breksi|konglomerat|tuf/g);return m?m.map(k=>KUNCI[k]):[{e:'silang',m:'ombak',v:'vee',s:'titik'}[u.j]]};
+const P={titik:'<circle cx="4" cy="4" r="1.2"/>',garis:'<path d="M1 4h7"/>',lanau:'<path d="M0 4h5"/><circle cx="7" cy="4" r=".8"/>',plus:'<path d="M1 4h6M4 1v6"/>',silang:'<path d="M2 2l5 5M7 2l-5 5"/>',segi:'<path d="M4 1l3 6H1z" fill="none"/>',bulat:'<circle cx="4" cy="4" r="2.8" fill="none"/>',vee:'<path d="M1 2l3 5 3-5" fill="none"/>',ombak:'<path d="M0 4q2-4 4 0t4 0" fill="none"/>'};
+const pola=Object.entries(P).map(([k,p])=>`<pattern id="p-${k}" width="18" height="18" patternUnits="userSpaceOnUse" stroke="#222">${p}<g transform="translate(9 9)">${p}</g></pattern>`).join('')+['bata','napal'].map(k=>`<pattern id="p-${k}" width="18" height="16" patternUnits="userSpaceOnUse" stroke="#222" fill="none"><path d="M0 0h18M0 8h18M4 0v8M13 8v8${k=='napal'?'M7 4h6':''}"/></pattern>`).join('');
+function view(hanya){const sets=data[1].length?[0,1]:[0],all=sets.flatMap(i=>data[i]),st=data[3]=Object.assign({g:1,f:11,b:0,i:0,sw:160,pw:200,h:{}},data[3]);
+const T=60,X=240,SW=+st.sw,PW=+st.pw,LB=SW+PW,W=X+sets.length*LB,ks=all.map(u=>u.k),rows=[];
+if(all.length)for(let k=Math.min(...ks);k<=Math.max(...ks);k++){const K=KALA[k];if(K[2])for(let n=K[3];n>=K[2];n--)rows.push({k,n,id:k+'-'+n,z:'N'+n});else rows.push({k,n:0,id:k+'-0',z:''})}
+const kena=(u,r)=>u.k==r.k&&(!r.n||(r.n>=u.a&&r.n<=u.b));
+const Y=[T];rows.forEach(r=>Y.push(Y.at(-1)+(st.h[r.id]||st.rh||40)));const end=Y.at(-1);
+const rect=(x,y,w,h,t,b)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="none" stroke="#333" stroke-width="${st.g}"/>`+(t?`<foreignObject x="${x+2}" y="${y+1}" width="${w-4}" height="${h-2}"><div xmlns="http://www.w3.org/1999/xhtml" style="display:flex;align-items:center;justify-content:center;height:100%;text-align:center;font:${st.i?'italic ':''}${b||st.b?'bold ':''}${st.f}px/1.2 system-ui;color:#111;overflow:hidden">${esc(t)}</div></foreignObject>`:'');
+let g=`<defs>${pola}</defs><rect width="${W}" height="${end}" fill="#fce5c8"/>`+rect(0,0,70,T,'Zaman',1)+rect(70,0,105,T,'Kala',1)+rect(175,0,65,T,'Zona (Blow, 1969)',1);
+const gab=(x,w,f,y0=i=>Y[i])=>{for(let i=0,j;i<rows.length;i=j){const t=f(rows[i]);for(j=i+1;j<rows.length&&f(rows[j])==t;j++);g+=rect(x,y0(i),w,Y[j]-Y[i],t)}};
+const nama=r=>KALA[r.k][0].split(' ');
+gab(0,70,r=>KALA[r.k][1]);
+for(let i=0,j;i<rows.length;i=j){const[n0,n1]=nama(rows[i]);for(j=i+1;j<rows.length&&nama(rows[j])[0]==n0;j++);g+=rect(70,Y[i],n1?50:105,Y[j]-Y[i],n0)}
+for(let i=0,j;i<rows.length;i=j){for(j=i+1;j<rows.length&&rows[j].k==rows[i].k;j++);if(nama(rows[i])[1])g+=rect(120,Y[i],55,Y[j]-Y[i],nama(rows[i])[1])}
+rows.forEach((r,i)=>g+=rect(175,Y[i],65,Y[i+1]-Y[i],r.z));
+sets.forEach((s,col)=>{const x=X+col*LB,dx=x+SW,L=data[s],S=sorted(L);
+g+=rect(x,0,LB,30,col?(data[2]||'Pembanding'):'Peneliti',1)+rect(x,30,SW,30,'Stratigrafi',1)+rect(dx,30,PW,30,'Satuan',1);
+// teks: tiap baris milik satuan dengan rentang umur tersempit
+const teks=rows.map((r,i)=>{const c=S.filter(u=>kena(u,r)),m=Math.min(...c.map(u=>u.b-u.a)),t=c.filter(u=>u.b-u.a==m).map(u=>u.n);
+L.filter(u=>u.j=='i'&&rows.findIndex(q=>kena(u,q))==i).forEach(u=>t.push(`${u.n} (intrusi ${JI[u.ji??4].toLowerCase()})`));return t.join(' / ')});
+for(let i=0,j;i<rows.length;i=j){for(j=i+1;j<rows.length&&teks[j]==teks[i];j++);g+=rect(x,Y[i],SW,Y[j]-Y[i],teks[i])}
+// isi satuan: urutan nama = bawah ke atas, selang-seling, atau sisipan
+let id=0;const isi=(d,u,y,h)=>{const l=lito(u),n=u.n.toLowerCase();let pita;
+if(l.length>1&&/selang/.test(n))pita=Array.from({length:6},(_,i)=>[l[i%l.length],u.pr?.[i%l.length]||1,i%l.length]);
+else if(l.length>1&&/sisipan/.test(n))pita=[[l[1],4,1],[l[0],1,0],[l[1],4,1]];else pita=l.map((p,i)=>[p,u.pr?.[i]||1,i]);
+const tot=pita.reduce((a,p)=>a+p[1],0),c=`c${col}-${id++}`;let yy=y+h;
+return `<path d="${d}" fill="${u.c}"/><clipPath id="${c}"><path d="${d}"/></clipPath><g clip-path="url(#${c})">`+pita.map(([p,w,k])=>{const t=h*w/tot;yy-=t;return (u.cs?.[k]?`<rect x="${dx}" y="${yy}" width="${PW}" height="${t}" fill="${u.cs[k]}"/>`:'')+`<rect x="${dx}" y="${yy}" width="${PW}" height="${t}" fill="url(#p-${p})"/>`}).join('')+`</g>`+(u.s?`<path d="${d}" fill="none" stroke="#222" stroke-width="${st.g}"/>`:'')};
+const tepi=(y,t)=>Array.from({length:21},(_,i)=>`${dx+i*PW/20} ${y+(t=='erosi'&&i>0&&i<20?(i%2?5:-5):0)}`);
+const rentang=u=>{const a=rows.map((r,i)=>kena(u,r)?i:-1).filter(i=>i>=0);return[Y[a[0]],Y[a.at(-1)+1]]};
+// satuan berumur panjang digambar dulu; yang seumur di dalamnya menjemari
+const urut=[...S].sort((p,q)=>(p.j=='m')-(q.j=='m')||(q.b-q.a)-(p.b-p.a)||(lito(p)[0]=='bata')-(lito(q)[0]=='bata')),sudah=[],bentuk=[];
+urut.forEach(u=>{let[y1,y2]=rentang(u),i=S.indexOf(u),atas=S[i-1]?kontak(S[i-1],u):'',bawah=S[i+1]?kontak(u,S[i+1]):'';
+const tumpuk=sudah.filter(v=>v.k==u.k&&v.a<=u.b&&u.a<=v.b);let d;if(tumpuk.length&&u.j=='m'){const n=Math.max(2,Math.round((y2-y1)/8));d=`M${dx} ${y1}L`+Array.from({length:n+1},(_,j)=>`${dx+PW/2+(j%2?5:-5)} ${y1+j*(y2-y1)/n}`).join('L')+`L${dx} ${y2}Z`;g+=isi(d,u,y1,y2-y1);sudah.push(u);bentuk.push([u,isi(d,u,y1,y2-y1)]);return}
+if(tumpuk.length){const kanan=tumpuk.length%2==0,p=kanan?dx+PW:dx,m=kanan?dx+PW*.45:dx+PW*.55,arah=kanan?-1:1,n=6;
+d=`M${p} ${y1}L`+Array.from({length:n+1},(_,j)=>`${m+arah*(j%2?PW*.3:0)} ${y1+j*(y2-y1)/n}`).join('L')+`L${p} ${y2}Z`}
+else d='M'+tepi(y1,atas).concat(tepi(y2,bawah).reverse()).join('L')+'Z';
+g+=isi(d,u,y1,y2-y1);sudah.push(u);bentuk.push([u,isi(d,u,y1,y2-y1)])});
+L.filter(u=>u.j=='i').forEach((u,n)=>{let r=rows.findIndex(q=>kena(u,q));const t=Y[r]+1,m=dx+60+n*40,e=end,ji=u.ji??4,c=dx+PW/2;
+const d=[`M${m} ${e}L${m+6} ${t}h12L${m+14} ${e}Z`,`M${dx+10} ${t+14}Q${c} ${t-14} ${dx+PW-10} ${t+14}Q${c} ${t+42} ${dx+10} ${t+14}Z`,
+`M${m-45} ${t+45}Q${m+10} ${t-45} ${m+65} ${t+45}H${m+16}L${m+14} ${e}H${m+6}L${m+4} ${t+45}Z`,
+`M${dx+10} ${e}L${dx+30} ${t+30}Q${c} ${t-30} ${dx+PW-30} ${t+30}L${dx+PW-10} ${e}Z`,
+`M${m} ${e}L${m+6} ${(t+e)/2}L${m-14} ${t+30}Q${m+17} ${t-30} ${m+48} ${t+30}L${m+28} ${(t+e)/2}L${m+36} ${e}Z`][ji];
+g+=isi(d,u,t,e-t);if(u.potong)bentuk.forEach(([v,h])=>{if(!u.potong.includes(v.n))g+=h})})});
+const tinggi=end+2,buka=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${tinggi}" width="${W}" height="${tinggi}" style="background:#fce5c8;display:block;margin:auto">`;
+if(hanya)return{svg:(buka+g+'</svg>').replaceAll('#fce5c8','#fff'),W,H:tinggi};
+const geser=rows.map((r,i)=>`<rect data-r="${i}" x="0" y="${Y[i+1]-5}" width="${X}" height="10" fill="transparent" style="cursor:ns-resize;touch-action:none"/>`).join('');
+const sl=(k,t,a,b,c)=>`<label>${t}<br><input type="range" data-s="${k}" min="${a}" max="${b}" step="${c}" value="${st[k]||40}"></label>`,px=(k,t,l)=>`<label>${t} <select data-s="${k}" style="width:auto">${l.map(v=>`<option value="${v}" ${v==st[k]?'selected':''}>${v} px</option>`).join('')}</select></label>`,tg=(k,h)=>`<button class="s" data-t2="${k}" aria-pressed="${!!st[k]}" style="margin:0;${st[k]?'background:var(--accent);color:var(--on)':''}">${h}</button>`;
+app.innerHTML=`<h2>Kolom stratigrafi</h2><button class="s" id="home">Kembali</button><div id="dlg"></div><div class="box tools">${px('g','Tebal garis',[.5,1,1.5,2,2.5,3])}${px('f','Ukuran font',[8,9,10,11,12,13,14,16])}${tg('b','<b>B</b>')}${tg('i','<i>I</i>')}</div><div class="box">${sl('sw','Lebar Stratigrafi',100,300,10)}${sl('pw','Lebar Satuan',150,320,10)}${sl('rh','Tinggi baris',24,90,2)}<small>Satu baris juga bisa ditarik lewat garis bawahnya di kolom umur.</small></div>${all.length?`<div class="scroll">${buka}${g}${geser}</svg></div>`:'<p>Belum ada satuan.</p>'}<button id="e">Edit data</button><button id="c">${data[1].length?'Edit pembanding':'Tambah pembanding'}</button><button class="s" id="sim">Save</button>`;
+app.querySelectorAll('[data-s]').forEach(e=>e.onchange=()=>{st[e.dataset.s]=+e.value;if(e.dataset.s=='rh')st.h={};view()});app.querySelectorAll('[data-t2]').forEach(e=>e.onclick=()=>{st[e.dataset.t2]=+!st[e.dataset.t2];view()});
+app.querySelectorAll('[data-r]').forEach(e=>e.onpointerdown=v=>{const i=+e.dataset.r,y=v.clientY,k=e.ownerSVGElement.getScreenCTM().a;e.setPointerCapture(v.pointerId);e.onpointerup=w=>{st.h[rows[i].id]=Math.max(24,Y[i+1]-Y[i]+(w.clientY-y)/k);view()}});
+$('#e').onclick=()=>{set=0;editor()};$('#c').onclick=()=>{set=1;editor()};$('#home').onclick=kembali;$('#sim').onclick=()=>simpan()}
+addEventListener('beforeunload',e=>{if(data&&JSON.stringify(data)!=snap)e.preventDefault()});
+splash();
+</script></body></html>
